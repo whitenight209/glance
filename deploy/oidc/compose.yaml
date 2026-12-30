@@ -1,0 +1,62 @@
+services:
+  glance:
+    build: ../..
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Seoul
+    volumes:
+      - ./config:/app/config:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 30s
+      start_period: 10s
+      start_interval: 2s
+      timeout: 5s
+      retries: 3
+  proxy:
+    image: caddy:2.11.7-alpine
+    restart: unless-stopped
+    depends_on:
+      glance:
+        condition: service_healthy
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+  glance-oidc:
+    image: quay.io/oauth2-proxy/oauth2-proxy@sha256:8498b0d0ef0a7b29686414000a08aee467f02d0299c9ed1e006a8f33fc017916
+    restart: unless-stopped
+    networks: [default, caddy]
+    env_file: [oidc.env]
+    ports:
+      - "127.0.0.1:3100:4180"
+    volumes:
+      - ./emails:/etc/allowed-emails:ro
+    environment:
+      OAUTH2_PROXY_PROVIDER: oidc
+      OAUTH2_PROXY_PROVIDER_DISPLAY_NAME: Rauthy
+      OAUTH2_PROXY_OIDC_ISSUER_URL: ${OIDC_ISSUER:?required}
+      OAUTH2_PROXY_CLIENT_ID: glance
+      OAUTH2_PROXY_PROXY_PREFIX: /portal/oauth2
+      OAUTH2_PROXY_REDIRECT_URL: ${PUBLIC_ORIGIN:?required}/portal/oauth2/callback
+      OAUTH2_PROXY_COOKIE_NAME: __Secure-glance_oidc
+      OAUTH2_PROXY_COOKIE_PATH: /portal/
+      OAUTH2_PROXY_COOKIE_SECURE: "true"
+      OAUTH2_PROXY_COOKIE_HTTPONLY: "true"
+      OAUTH2_PROXY_COOKIE_SAMESITE: lax
+      OAUTH2_PROXY_COOKIE_EXPIRE: 8h
+      OAUTH2_PROXY_COOKIE_REFRESH: 10m
+      OAUTH2_PROXY_AUTHENTICATED_EMAILS_FILE: /etc/allowed-emails
+      OAUTH2_PROXY_SCOPE: openid email profile
+      OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
+      OAUTH2_PROXY_INSECURE_OIDC_SKIP_NONCE: "false"
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+      OAUTH2_PROXY_UPSTREAMS: http://proxy:8080/
+      OAUTH2_PROXY_TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_CIDR:?required}
+      OAUTH2_PROXY_REVERSE_PROXY: "true"
+      OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
+      OAUTH2_PROXY_PASS_BASIC_AUTH: "false"
+      OAUTH2_PROXY_PASS_USER_HEADERS: "false"
+      OAUTH2_PROXY_REQUEST_LOGGING: "false"
+networks:
+  caddy:
+    external: true
+    name: ${CADDY_NETWORK:-caddy_default}

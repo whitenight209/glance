@@ -1,0 +1,10 @@
+:8080 {
+	redir / /portal/ 302
+	redir /portal /portal/ 308
+	handle_path /portal/* {
+		reverse_proxy glance:8080
+	}
+	handle {
+		respond "Not Found" 404
+	}
+}
