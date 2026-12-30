@@ -88,6 +88,22 @@ pages:
         widgets:
           - type: html
             source: <section class="pn" data-news></section>
+          - type: rss
+            title: GeekNews
+            cache: 30m
+            limit: 12
+            collapse-after: 5
+            feeds:
+              - url: https://news.hada.io/rss/news
+                title: GeekNews
+          - type: rss
+            title: The New York Times
+            cache: 30m
+            limit: 12
+            collapse-after: 5
+            feeds:
+              - url: https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml
+                title: The New York Times
       - size: small
         widgets:
           - type: bookmarks
