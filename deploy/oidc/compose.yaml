@@ -28,8 +28,6 @@ services:
     env_file: [oidc.env]
     ports:
       - "127.0.0.1:3100:4180"
-    volumes:
-      - ./emails:/etc/allowed-emails:ro
     environment:
       OAUTH2_PROXY_PROVIDER: oidc
       OAUTH2_PROXY_PROVIDER_DISPLAY_NAME: Rauthy
@@ -44,7 +42,7 @@ services:
       OAUTH2_PROXY_COOKIE_SAMESITE: lax
       OAUTH2_PROXY_COOKIE_EXPIRE: 8h
       OAUTH2_PROXY_COOKIE_REFRESH: 10m
-      OAUTH2_PROXY_AUTHENTICATED_EMAILS_FILE: /etc/allowed-emails
+      OAUTH2_PROXY_EMAIL_DOMAINS: "*"
       OAUTH2_PROXY_SCOPE: openid email profile
       OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
       OAUTH2_PROXY_INSECURE_OIDC_SKIP_NONCE: "false"

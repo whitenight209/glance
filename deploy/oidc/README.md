@@ -7,8 +7,10 @@ OIDC_ISSUER exactly as in discovery, CADDY_NETWORK and TRUSTED_PROXY_CIDR in .en
 Use the IP of the forwarding Caddy container with /32 for a single IPv4 address.
 
 Place OAUTH2_PROXY_CLIENT_SECRET and OAUTH2_PROXY_COOKIE_SECRET in oidc.env. Use an independent
-32-byte base64url cookie key. Keep both files private. List allowed verified addresses in emails,
-one per line, readable by the proxy. Run docker compose up -d --build in this directory.
+32-byte base64url cookie key. Keep both files private.
+Restrict this client to an authorized group in the identity
+provider before starting the proxy. It accepts all verified email domains for that client.
+Run docker compose up -d --build in this directory.
 Only publish the authentication proxy. Route the full /portal/ path to it from the HTTPS site.
 
 ```caddyfile
