@@ -1,10 +1,20 @@
 :8080 {
-	redir / /portal/ 302
-	redir /portal /portal/ 308
-	handle_path /portal/* {
-		reverse_proxy glance:8080
-	}
-	handle {
-		respond "Not Found" 404
-	}
+    redir / /portal/ 302
+    redir /portal /portal/ 308
+    handle_path /portal/dashboard/* {
+        reverse_proxy dashboard:8090 {
+            header_up -Cookie
+            header_up -Authorization
+        }
+    }
+    handle_path /portal/* {
+        reverse_proxy glance:8080 {
+            header_up -X-Forwarded-Access-Token
+            header_up -Authorization
+            header_up -Cookie
+        }
+    }
+    handle {
+        respond "Not Found" 404
+    }
 }

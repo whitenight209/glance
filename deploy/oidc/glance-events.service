@@ -1,0 +1,9 @@
+[Unit]
+Description=Summarize Rauthy events for Glance
+After=docker.service
+[Service]
+Type=oneshot
+User=chpark
+ExecStart=/usr/bin/python3 /opt/shared/services/glance/collect.py
+NoNewPrivileges=yes
+PrivateTmp=yes

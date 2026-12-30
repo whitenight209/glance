@@ -13,6 +13,22 @@ services:
       start_interval: 2s
       timeout: 5s
       retries: 3
+  dashboard:
+    image: node:24-bookworm
+    user: node
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    env_file: [news.env]
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?required}
+      OIDC_ISSUER: ${OIDC_ISSUER:?required}
+    volumes:
+      - ./dashboard:/app:ro
+      - ./report:/report:ro
   proxy:
     image: caddy:2.11.7-alpine
     restart: unless-stopped
@@ -41,7 +57,7 @@ services:
       OAUTH2_PROXY_COOKIE_HTTPONLY: "true"
       OAUTH2_PROXY_COOKIE_SAMESITE: lax
       OAUTH2_PROXY_COOKIE_EXPIRE: 8h
-      OAUTH2_PROXY_COOKIE_REFRESH: 10m
+      OAUTH2_PROXY_COOKIE_REFRESH: 12m
       OAUTH2_PROXY_EMAIL_DOMAINS: "*"
       OAUTH2_PROXY_SCOPE: openid email profile
       OAUTH2_PROXY_CODE_CHALLENGE_METHOD: S256
@@ -52,6 +68,7 @@ services:
       OAUTH2_PROXY_REVERSE_PROXY: "true"
       OAUTH2_PROXY_SKIP_PROVIDER_BUTTON: "true"
       OAUTH2_PROXY_PASS_BASIC_AUTH: "false"
+      OAUTH2_PROXY_PASS_ACCESS_TOKEN: "true"
       OAUTH2_PROXY_PASS_USER_HEADERS: "false"
       OAUTH2_PROXY_REQUEST_LOGGING: "false"
 networks:

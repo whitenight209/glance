@@ -2,3 +2,5 @@ config/
 emails
 oidc.env
 .env
+news.env
+report/

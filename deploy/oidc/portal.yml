@@ -1,0 +1,100 @@
+server:
+  base-url: /portal
+  proxied: true
+document:
+  head: |
+    <link rel="stylesheet" href="/portal/dashboard/portal.css">
+    <script defer src="/portal/dashboard/portal.js"></script>
+pages:
+  - name: 홈
+    slug: home
+    columns:
+      - size: small
+        widgets:
+          - type: html
+            source: <section class="pn" data-profile></section>
+          - type: clock
+            title: 서울
+            hour-format: 24h
+          - type: weather
+            title: 서울 날씨
+            location: Seoul, South Korea
+            units: metric
+            hour-format: 24h
+          - type: calendar
+            title: 달력
+            first-day-of-week: monday
+      - size: full
+        widgets:
+          - type: search
+            title: 검색
+            search-engine: google
+          - type: html
+            source: <section class="pn" data-services></section>
+          - type: html
+            source: <section class="pn" data-alerts></section>
+          - type: html
+            source: <section class="pn" data-news></section>
+  - name: 인프라
+    slug: infra
+    columns:
+      - size: full
+        widgets:
+          - type: html
+            source: <section class="pn" data-services="detail"></section>
+          - type: html
+            source: <section class="pn" data-alerts="detail"></section>
+      - size: small
+        widgets:
+          - type: bookmarks
+            title: 운영 도구
+            groups:
+              - links:
+                  - title: Rauthy 관리자
+                    url: /rauthy/auth/v1/admin
+                  - title: AdGuard Home
+                    url: /adguard/
+                  - title: Google Cloud
+                    url: https://console.cloud.google.com/
+  - name: 개발
+    slug: dev
+    columns:
+      - size: small
+        widgets:
+          - type: bookmarks
+            title: 개발 도구
+            groups:
+              - links:
+                  - title: GitHub
+                    url: https://github.com/whitenight209
+                  - title: Google Cloud
+                    url: https://console.cloud.google.com/
+                  - title: Glance 설정 가이드
+                    url: https://github.com/glanceapp/glance/blob/main/docs/configuration.md
+                  - title: 네이버 개발자 센터
+                    url: https://developers.naver.com/apps/
+      - size: full
+        widgets:
+          - type: hacker-news
+            title: Hacker News
+            limit: 12
+            collapse-after: 6
+          - type: html
+            source: <section class="pn" data-news="IT"></section>
+  - name: 미디어
+    slug: media
+    columns:
+      - size: full
+        widgets:
+          - type: html
+            source: <section class="pn" data-news></section>
+      - size: small
+        widgets:
+          - type: bookmarks
+            title: 내 서재
+            groups:
+              - links:
+                  - title: Komga
+                    url: /ebook/
+                  - title: 네이버 뉴스
+                    url: https://news.naver.com/
